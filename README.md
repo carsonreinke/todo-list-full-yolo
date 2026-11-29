@@ -48,6 +48,7 @@ Once inside the interactive session, use the following keys to manage your list:
 
 | Key | Action |
 | :--- | :--- |
+| `?` | Help |
 | `↑` / `k` | Move cursor up |
 | `↓` / `j` | Move cursor down |
 | `Space` / `Enter` | Toggle task completion status (`[ ]` / `[x]`) |
@@ -60,13 +61,12 @@ Once inside the interactive session, use the following keys to manage your list:
 | `c` | Clear all completed tasks |
 | `q` or `Esc` | Save and quit the application |
 
----
-
 ## 🖥️ Interactive Walkthrough
 
 Here is what a typical session looks like in your terminal:
 
 ### 1. Launching the App (`$ todo`)
+
 The TUI renders your current task list, highlights the active selection (`>`), and displays a footer bar with available shortcuts.
 
 ```text
@@ -79,11 +79,12 @@ The TUI renders your current task list, highlights the active selection (`>`), a
 │   [ ] [MED]  Refactor ANSI color helper                  │
 ├──────────────────────────────────────────────────────────┤
 │ 3 pending • 1 completed                                  │
-│ ↑/↓: Move • Space: Toggle • a: Add • e: Edit • q: Quit   │
+│ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
 └──────────────────────────────────────────────────────────┘
 ```
 
 ### 2. Toggling a Task (`Space`)
+
 With the first item selected, pressing `Space` immediately marks it complete and updates the status counter:
 
 ```text
@@ -96,14 +97,15 @@ With the first item selected, pressing `Space` immediately marks it complete and
 │   [ ] [MED]  Refactor ANSI color helper                  │
 ├──────────────────────────────────────────────────────────┤
 │ 2 pending • 2 completed                                  │
-│ ↑/↓: Move • Space: Toggle • a: Add • e: Edit • q: Quit   │
+│ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
 └──────────────────────────────────────────────────────────┘
 ```
 
 ### 3. Adding a New Task (`a`)
+
 Pressing `a` switches the footer into **Input Mode**, allowing you to type a new task directly inline and hit `Enter` to save:
 
-```text
+```
 ┌──────────────────────────────────────────────────────────┐
 │ 📝 TODO LIST                         [All] Pending Done  │
 ├──────────────────────────────────────────────────────────┤
@@ -118,9 +120,10 @@ Pressing `a` switches the footer into **Input Mode**, allowing you to type a new
 ```
 
 ### 4. Filtering Views (`Tab`)
+
 Pressing `Tab` cycles the view filter to **Pending**, hiding completed items so you can focus on what's left:
 
-```text
+```
 ┌──────────────────────────────────────────────────────────┐
 │ 📝 TODO LIST                         All [Pending] Done  │
 ├──────────────────────────────────────────────────────────┤
@@ -133,7 +136,58 @@ Pressing `Tab` cycles the view filter to **Pending**, hiding completed items so 
 └──────────────────────────────────────────────────────────┘
 ```
 
----
+### 5. Deleting a Task (`d`)
+
+Pressing `d` on a selected item triggers a confirmation prompt in the footer to prevent accidental deletion:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ 📝 TODO LIST                         [All] Pending Done  │
+├──────────────────────────────────────────────────────────┤
+│   [x] [HIGH] Fix authentication bug in login flow        │
+│ > [x] [MED]  Update project dependencies                 │
+│   [ ] [LOW]  Write unit tests for task store             │
+│   [ ] [MED]  Refactor ANSI color helper                  │
+│   [ ] [MED]  Prepare release notes for v1.2              │
+├──────────────────────────────────────────────────────────┤
+│ Delete "Update project dependencies"? (y/N)              │
+│ y: Confirm • n/Esc: Cancel                               │
+└──────────────────────────────────────────────────────────┘
+```
+
+Pressing `y` removes the task immediately and adjusts the cursor and counters:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ 📝 TODO LIST                         [All] Pending Done  │
+├──────────────────────────────────────────────────────────┤
+│   [x] [HIGH] Fix authentication bug in login flow        │
+│ > [ ] [LOW]  Write unit tests for task store             │
+│   [ ] [MED]  Refactor ANSI color helper                  │
+│   [ ] [MED]  Prepare release notes for v1.2              │
+├──────────────────────────────────────────────────────────┤
+│ 3 pending • 1 completed                                  │
+│ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+└──────────────────────────────────────────────────────────┘
+```
+
+### 6. Opening the Help Menu (`?`)
+
+Pressing `?` displays an interactive shortcut cheat sheet overlay, keeping the main footer compact while making every command discoverable:
+
+```
+┌──────────────────────────────────────────────────────────┐
+│ ⌨️  KEYBOARD SHORTCUTS                                   │
+├──────────────────────────────────────────────────────────┤
+│  ↑ / k       Move cursor up     a / n   Add new task     │
+│  ↓ / j       Move cursor down   e       Edit task        │
+│  Space       Toggle complete    d       Delete task      │
+│  p           Cycle priority     /       Search tasks     │
+│  Tab         Switch view        c       Clear completed  │
+├──────────────────────────────────────────────────────────┤
+│ Press ? or Esc to return to list                         │
+└──────────────────────────────────────────────────────────┘
+```
 
 ## 📄 License
 
