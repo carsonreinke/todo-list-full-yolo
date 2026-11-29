@@ -14,6 +14,10 @@
 - `./test` exercises keyboard actions, arrow navigation, status counts, views, search, persistence across processes, and recovery from an unexpected serialized object. Tests use isolated storage under `/app/tests/.data`.
 - `./test` runs the Node TUI tests in Docker. Give test processes a `-Dtodo.data` path under `/app/tests/.data` so task tests never share the user's mounted `/data` store.
 - If the binary store deserializes to an object other than the expected task `ArrayList`, startup uses an empty list instead of aborting. The test suite includes a binary legacy-object fixture for this recovery path.
+- The updated README walkthrough also specifies a `?` help overlay, an input-mode `Enter: Save • Esc: Cancel` footer, and confirmation before deleting a task. Keep those rows within the same 60-column frame and retain the right border on all rendered rows, including the summary and prompt rows.
+- The `format` task-row padding loop must append a literal space. An empty-string constant can make task rows appear to have a missing right border even when the formatter calculates the correct width.
+- `d` and Backspace ask for `y`/`Y` confirmation before deleting; `n` and Escape leave the task intact. Keep focused tests for both confirmation outcomes and for Help/input UI geometry.
+- Do not modify `README.md`; use the walkthrough as behavioral requirements and record implementation findings here.
 
 See [README.md](./README.md) for details on this project, for technical details use this file. **Never look at the [HUMANS.md](./HUMANS.md).**
 

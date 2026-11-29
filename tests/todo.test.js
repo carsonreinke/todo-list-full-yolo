@@ -46,6 +46,35 @@ test('renders an empty list with zero counts', async () => {
     const emptyRow = (await tester.getScreenText()).split('\n').find((line) => line.includes('(no tasks yet)'));
     assert.equal(emptyRow.length, 60);
     assert.equal(emptyRow.at(-1), '│');
+    const summaryRow = (await tester.getScreenText()).split('\n').find((line) => line.includes('0 pending • 0 completed'));
+    assert.equal(summaryRow.length, 60);
+    assert.equal(summaryRow.at(-1), '│');
+  });
+});
+
+test('opens and closes the keyboard help menu', async () => {
+  await withApp(async (tester) => {
+    await key(tester, '?');
+    await tester.waitForText('KEYBOARD SHORTCUTS');
+    await tester.waitForText('Press ? or Esc to return to list');
+    const helpRows = (await tester.getScreenText()).split('\n').filter((line) => line.includes('│'));
+    assert.ok(helpRows.length >= 7);
+    assert.ok(helpRows.every((line) => Array.from(line).length === 60 && line.at(-1) === '│'), JSON.stringify(helpRows));
+
+    await tester.sendKey('Escape');
+    await tester.waitForText('📝 TODO LIST');
+    await tester.waitForText('?: Help');
+  });
+});
+
+test('shows save and cancel tips while entering a task', async () => {
+  await withApp(async (tester) => {
+    await key(tester, 'a');
+    await tester.waitForText('New task:');
+    await tester.waitForText('Enter: Save • Esc: Cancel');
+    const rows = (await tester.getScreenText()).split('\n').filter((line) => line.includes('New task:') || line.includes('Enter: Save'));
+    assert.equal(rows.length, 2);
+    assert.ok(rows.every((line) => Array.from(line).length === 60 && line.at(-1) === '│'), JSON.stringify(rows));
   });
 });
 
@@ -157,23 +186,28 @@ test('cycles priority through medium, high, low, and medium', async () => {
   });
 });
 
-test('deletes the selected task with d', async () => {
+test('confirms deletion of the selected task with d', async () => {
   await withApp(async (tester) => {
     await key(tester, 'a');
     await enter(tester, 'Remove me');
     await key(tester, 'd');
+    await tester.waitForText('Delete "Remove me"? (y/N)');
+    await tester.waitForText('y: Confirm • n/Esc: Cancel');
+    await tester.sendText('y');
     await tester.waitForText('(no tasks yet)');
     assert.doesNotMatch(await tester.getScreenText(), /Remove me/);
   });
 });
 
-test('deletes the selected task with Backspace', async () => {
+test('cancels deletion of the selected task with n', async () => {
   await withApp(async (tester) => {
     await key(tester, 'a');
     await enter(tester, 'Backspace target');
     await tester.sendKey('Backspace');
-    await tester.waitForText('(no tasks yet)');
-    assert.doesNotMatch(await tester.getScreenText(), /Backspace target/);
+    await tester.waitForText('Delete "Backspace target"? (y/N)');
+    await tester.sendText('n');
+    await tester.waitForText('Backspace target');
+    assert.match(await tester.getScreenText(), /Backspace target/);
   });
 });
 
