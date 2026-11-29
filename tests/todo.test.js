@@ -67,14 +67,25 @@ test('opens and closes the keyboard help menu', async () => {
   });
 });
 
-test('shows save and cancel tips while entering a task', async () => {
+test('shows the inline task and input tips in a compact framed mode', async () => {
   await withApp(async (tester) => {
     await key(tester, 'a');
-    await tester.waitForText('New task:');
+    await enter(tester, 'Existing task');
+    await key(tester, 'a');
+    await tester.sendText('Prepare release notes for v1.2');
+    await tester.waitForText('Prepare release notes for v1.2');
     await tester.waitForText('Enter: Save • Esc: Cancel');
-    const rows = (await tester.getScreenText()).split('\n').filter((line) => line.includes('New task:') || line.includes('Enter: Save'));
-    assert.equal(rows.length, 2);
-    assert.ok(rows.every((line) => Array.from(line).length === 60 && line.at(-1) === '│'), JSON.stringify(rows));
+    const lines = (await tester.getScreenText()).split('\n');
+    const inputIndex = lines.findIndex((line) => line.includes('New task: Prepare release notes for v1.2'));
+    assert.ok(inputIndex > 0, JSON.stringify(lines));
+    assert.match(lines[inputIndex - 1], /Existing task/);
+    assert.equal(lines[inputIndex + 1].includes('Enter: Save • Esc: Cancel'), true);
+    assert.match(lines[inputIndex + 2], /^└─+┘$/);
+    assert.doesNotMatch(lines.join('\n'), /pending • .*completed/);
+    for (const row of lines.slice(inputIndex, inputIndex + 2)) {
+      assert.equal(Array.from(row).length, 60);
+      assert.equal(row.at(-1), '│');
+    }
   });
 });
 
