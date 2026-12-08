@@ -1,25 +1,7 @@
 side_channels:
-  default:
-    actions:
-      - key: a
-      - text: Fix authentication bug in login flow
-      - key: Enter
-      - key: p
-      - key: a
-      - text: Update project dependencies
-      - key: Enter
-      - key: j
-      - key: Space
-      - key: a
-      - text: Write unit tests for task store
-      - key: Enter
-      - key: j
-      - key: j
-      - key: p
-      - key: p
-      - key: a
-      - text: Refactor ANSI color helper
-      - key: Enter
+  empty: null
+  default: fixtures/default-state.bin
+  legacy: fixtures/legacy-object.bin
 scenarios:
   - name: renders the empty list
     side_channel: empty

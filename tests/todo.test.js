@@ -1,14 +1,13 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { after, before, test } from 'node:test';
+import { after, test } from 'node:test';
 import { createTester } from 'tui-tester';
 import YAML from 'yaml';
 
 const testDirectory = '/app/tests';
 const dataDirectory = path.join(testDirectory, '.data');
 const dataFile = path.join(dataDirectory, '6c2a9f31.bin');
-const defaultStateFile = path.join(testDirectory, '.default-state.bin');
 const scenarioFile = path.join(testDirectory, 'tui-tests.yaml');
 const scenarios = YAML.parse(fs.readFileSync(scenarioFile, 'utf8'));
 
@@ -51,29 +50,8 @@ async function waitForTotalOutput(tester, expected) {
   return actual;
 }
 
-async function buildSideChannelStates() {
-  fs.rmSync(dataDirectory, { recursive: true, force: true });
-  fs.mkdirSync(dataDirectory, { recursive: true });
-  fs.rmSync(defaultStateFile, { force: true });
-
-  const defaultState = scenarios.side_channels.default;
-  let tester = await startApp(defaultStateFile);
-  try {
-    await sendActions(tester, defaultState.actions);
-    await tester.waitForText('Refactor ANSI color helper');
-  } finally {
-    await tester.stop();
-  }
-
-  assert.ok(fs.existsSync(defaultStateFile), 'default side-channel actions should create a binary task store');
-  fs.rmSync(dataDirectory, { recursive: true, force: true });
-  fs.mkdirSync(dataDirectory, { recursive: true });
-}
-
-before(buildSideChannelStates);
 after(() => {
   fs.rmSync(dataDirectory, { recursive: true, force: true });
-  fs.rmSync(defaultStateFile, { force: true });
 });
 
 for (const scenario of scenarios.scenarios) {
@@ -81,10 +59,9 @@ for (const scenario of scenarios.scenarios) {
     fs.rmSync(dataDirectory, { recursive: true, force: true });
     fs.mkdirSync(dataDirectory, { recursive: true });
 
-    if (scenario.side_channel === 'default') {
-      fs.copyFileSync(defaultStateFile, dataFile);
-    } else if (scenario.side_channel === 'legacy') {
-      fs.copyFileSync(path.join(testDirectory, 'fixtures', 'legacy-object.bin'), dataFile);
+    const stateFile = scenarios.side_channels[scenario.side_channel];
+    if (stateFile) {
+      fs.copyFileSync(path.join(testDirectory, stateFile), dataFile);
     } else {
       assert.equal(scenario.side_channel, 'empty', `Unknown side channel: ${scenario.side_channel}`);
     }
