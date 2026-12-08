@@ -1,6 +1,7 @@
 {
     "type": "module",
     "dependencies": {
-        "tui-tester": "^0.3.0"
+        "tui-tester": "^0.3.0",
+        "yaml": "^2.8.1"
     }
 }

@@ -1,0 +1,371 @@
+side_channels:
+  default:
+    actions:
+      - key: a
+      - text: Fix authentication bug in login flow
+      - key: Enter
+      - key: p
+      - key: a
+      - text: Update project dependencies
+      - key: Enter
+      - key: j
+      - key: Space
+      - key: a
+      - text: Write unit tests for task store
+      - key: Enter
+      - key: j
+      - key: j
+      - key: p
+      - key: p
+      - key: a
+      - text: Refactor ANSI color helper
+      - key: Enter
+scenarios:
+  - name: renders the empty list
+    side_channel: empty
+    actions: []
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │   (no tasks yet)                                         │
+      │ 0 pending • 0 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: loads the README default state through the side channel
+    side_channel: default
+    actions: []
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: renders inline task input and its tips
+    side_channel: default
+    actions:
+      - key: a
+      - text: Prepare release notes for v1.2
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ New task: Prepare release notes for v1.2                 │
+      │ Enter: Save • Esc: Cancel                                │
+      └──────────────────────────────────────────────────────────┘
+  - name: toggles the selected task
+    side_channel: default
+    actions:
+      - key: Space
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [x] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 2 pending • 2 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: toggles with Enter
+    side_channel: default
+    actions:
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [x] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 2 pending • 2 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: saves a new task
+    side_channel: default
+    actions:
+      - key: a
+      - text: Prepare release notes for v1.2
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │   [ ] [MED] Prepare release notes for v1.2               │
+      │ 4 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: adds a task using the n shortcut
+    side_channel: empty
+    actions:
+      - key: n
+      - text: Prepare a demo
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [MED] Prepare a demo                               │
+      │ 1 pending • 0 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: removes a typed character with Backspace
+    side_channel: empty
+    actions:
+      - key: a
+      - text: Write releasx
+      - key: Backspace
+      - text: e notes
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [MED] Write release notes                          │
+      │ 1 pending • 0 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: edits the selected title inline
+    side_channel: default
+    actions:
+      - key: e
+      - text: " Revised"
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ Edit task: Fix authentication bug in login flow Revised  │
+      │ Enter: Save • Esc: Cancel                                │
+      └──────────────────────────────────────────────────────────┘
+  - name: saves the edited title
+    side_channel: default
+    actions:
+      - key: e
+      - text: " Revised"
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow Revised│
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: moves the selection down
+    side_channel: default
+    actions:
+      - key: j
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │   [ ] [HIGH] Fix authentication bug in login flow        │
+      │ > [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: opens delete confirmation
+    side_channel: default
+    actions:
+      - key: d
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ Delete "Fix authentication bug in login flow"? (y/N)     │
+      │ y: Confirm • n/Esc: Cancel                               │
+      └──────────────────────────────────────────────────────────┘
+  - name: confirms task deletion
+    side_channel: default
+    actions:
+      - key: d
+      - key: y
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 2 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: cancels task deletion
+    side_channel: default
+    actions:
+      - key: d
+      - key: n
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: opens the keyboard help menu
+    side_channel: default
+    actions:
+      - key: "?"
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ ⌨️  KEYBOARD SHORTCUTS                                   │
+      ├──────────────────────────────────────────────────────────┤
+      │  ↑ / k       Move cursor up     a / n   Add new task     │
+      │  ↓ / j       Move cursor down   e       Edit task        │
+      │  Space       Toggle complete    d       Delete task      │
+      │  p           Cycle priority     /       Search tasks     │
+      │  Tab         Switch view        c       Clear completed  │
+      ├──────────────────────────────────────────────────────────┤
+      │ Press ? or Esc to return to list                         │
+      └──────────────────────────────────────────────────────────┘
+  - name: switches to pending tasks
+    side_channel: default
+    actions:
+      - key: Tab
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         All [Pending] Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: switches to completed tasks
+    side_channel: default
+    actions:
+      - key: Tab
+      - key: Tab
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         All Pending [Done]  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [x] [MED] Update project dependencies                  │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: filters tasks by title
+    side_channel: default
+    actions:
+      - key: /
+      - text: dependencies
+      - key: Enter
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [x] [MED] Update project dependencies                  │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: cycles the selected task priority
+    side_channel: default
+    actions:
+      - key: p
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [LOW] Fix authentication bug in login flow         │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: clears completed tasks
+    side_channel: default
+    actions:
+      - key: c
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │ 3 pending • 0 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: restores saved tasks after restart
+    side_channel: default
+    restart: true
+    actions:
+      - key: a
+      - text: Persistent test task
+      - key: Enter
+      - key: q
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │ > [ ] [HIGH] Fix authentication bug in login flow        │
+      │   [x] [MED] Update project dependencies                  │
+      │   [ ] [LOW] Write unit tests for task store              │
+      │   [ ] [MED] Refactor ANSI color helper                   │
+      │   [ ] [MED] Persistent test task                         │
+      │ 4 pending • 1 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
+  - name: recovers from a legacy serialized object
+    side_channel: legacy
+    actions: []
+    assert: |-
+      ┌──────────────────────────────────────────────────────────┐
+      │ 📝 TODO LIST                         [All] Pending Done  │
+      ├──────────────────────────────────────────────────────────┤
+      │   (no tasks yet)                                         │
+      │ 0 pending • 0 completed                                  │
+      ├──────────────────────────────────────────────────────────┤
+      │ ?: Help • Space: Toggle • a: Add • d: Delete • q: Quit   │
+      └──────────────────────────────────────────────────────────┘
