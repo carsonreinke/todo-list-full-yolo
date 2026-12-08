@@ -9,7 +9,7 @@ const testDirectory = '/app/tests';
 const dataDirectory = path.join(testDirectory, '.data');
 const dataFile = path.join(dataDirectory, '6c2a9f31.bin');
 const defaultStateFile = path.join(testDirectory, '.default-state.bin');
-const scenarioFile = path.join(testDirectory, 'fixtures', '7d3a91c2.yaml');
+const scenarioFile = path.join(testDirectory, 'tui-tests.yaml');
 const scenarios = YAML.parse(fs.readFileSync(scenarioFile, 'utf8'));
 
 function appCommand(storeFile = dataFile) {
@@ -84,7 +84,7 @@ for (const scenario of scenarios.scenarios) {
     if (scenario.side_channel === 'default') {
       fs.copyFileSync(defaultStateFile, dataFile);
     } else if (scenario.side_channel === 'legacy') {
-      fs.copyFileSync(path.join(testDirectory, 'fixtures', '4f8b2d61.bin'), dataFile);
+      fs.copyFileSync(path.join(testDirectory, 'fixtures', 'legacy-object.bin'), dataFile);
     } else {
       assert.equal(scenario.side_channel, 'empty', `Unknown side channel: ${scenario.side_channel}`);
     }
